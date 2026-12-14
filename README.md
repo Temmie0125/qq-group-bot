@@ -75,6 +75,7 @@ const bot = createBot(defineConfig({
 | `sandbox` | boolean | | `false` | 是否使用沙箱环境 |
 | `removeAt` | boolean | | `false` | 移除消息开头的@提及 |
 | `logLevel` | string | | `info` | 日志等级：`trace/debug/info/warn/error/fatal/mark` |
+| `log` | boolean | | `false` | 是否打印 SDK 层收发日志（错误/警告与 session 维护日志不受影响） |
 | `maxRetry` | number | | `10` | 最大重连次数 |
 | `timeout` | number | | `5000` | 请求超时(ms) |
 | `newapi` | boolean | | `false` | 使用新域名 `api.bot.qq.com` |
@@ -102,6 +103,10 @@ const bot = createBot(defineConfig({
 | `notice.group.increase/decrease` | 群成员增加/减少 |
 | `notice.group.request` | 入群申请 |
 | `notice.group.receive_open/receive_close` | 群消息接收/拒绝 |
+| `notice.group.proactive_msg` | 机器人主动消息开关变更（`GROUP_BOT_PROACTIVE_MSG_CHANGE`） |
+| `notice.group.recv_scope` | 机器人接收消息范围变更（`GROUP_BOT_RECV_SCOPE_CHANGE`） |
+| `notice.group.admin` | 机器人群内角色变更（`GROUP_MEMBER_ROLE_CHANGE`，含 `set`、`member_role`、`previous_member_role`、`admin_permissions`） |
+| `notice.group.permission` | 机器人管理员权限变更（`GROUP_BOT_PERMISSION_CHANGE`，含 `changes`、`permissions`） |
 | `notice.friend.increase/decrease` | 好友添加/删除 |
 | `notice.friend.receive_open/receive_close` | 私聊消息接收/拒绝 |
 | `notice` | 互动事件（按钮回调 `INTERACTION_CREATE`），按场景细分：`notice.friend.action` / `notice.group.action` / `notice.guild.action` |
@@ -230,9 +235,11 @@ bot.sendPrivateStreamMessage(user_id, '这是一段很长的文本...', null, {
 
 | 方法 | 说明 |
 |---|---|
-| `getGroupInfo(group_id)` | 获取群信息 |
+| `getGroupInfo(group_id)` | 获取群信息（含 `owner_openid` / `owner_union_openid`） |
 | `getGroupList()` | 获取群列表 |
-| `getGroupBotInfo(group_id)` | 获取群内 bot 状态 |
+| `getGroupAnnounces(group_id, cursor, limit)` | 查询群公告列表（单页，返回 `{ announces, next_cursor }`，`limit` 最大 50） |
+| `getGroupAnnounceList(group_id, limit)` | 查询全部群公告（自动翻页，含 `type=instruction` 的入群须知） |
+| `getGroupBotInfo(group_id)` | 获取群内 bot 状态（含 `member_role`、`admin_permissions`、`recv_msg_setting`、`allow_proactive_msg`） |
 | `getGroupMemberList(group_id)` | 获取群成员列表 |
 | `getGroupMemberInfo(group_id, member_id)` | 获取群成员信息 |
 | `kickGroupMember(group_id, member_id)` | 踢出群成员 |
